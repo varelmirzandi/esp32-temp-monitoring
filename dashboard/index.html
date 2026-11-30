@@ -235,10 +235,13 @@
           }
         }
 
-    document.getElementById('spikeBtn').addEventListener('click', () => {
-      spikeBoost = 8.5;
-      tick();
-    });
+    document.getElementById('spikeBtn').addEventListener('click', async () => {
+          spikeBoost = 16.0;
+          try {
+            await fetch('/api/spike', { method: 'POST', cache: 'no-store' });
+          } catch (_) {}
+          tick();
+        });
 
     document.getElementById('pauseBtn').addEventListener('click', (e) => {
       paused = !paused;
