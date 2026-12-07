@@ -2,9 +2,9 @@
 
 ## 1. Geometri & Koordinat Grid (cm)
 - Jarak antar sensor membentuk segitiga sama sisi dengan panjang sisi `7.0 cm`:
-  - **S1 (`VarelAngga`):** `(0.0, 0.0) cm`
-  - **S2 (`NafisTasya`):** `(7.0, 0.0) cm`
-  - **S3 (`AnggaraDhiaz`):** `(3.5, 6.06) cm`
+  - **S1 (`KelompokA`):** `(0.0, 0.0) cm`
+  - **S2 (`KelompokB`):** `(7.0, 0.0) cm`
+  - **S3 (`KelompokC`):** `(3.5, 6.06) cm`
 
 ## 2. Pengkondisian Sinyal & Parameter Default
 - **Hardware:** Sensor suhu LM35 + penguat Op-Amp + Low Pass Filter (LPF) sebelum masuk pin ADC ESP32.

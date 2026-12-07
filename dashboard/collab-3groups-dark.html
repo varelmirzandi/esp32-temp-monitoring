@@ -93,7 +93,7 @@
     <div class="grid-3">
       <div class="card offline" id="card-varel">
         <div class="card-top">
-          <span class="group-title">Kelompok 1 · Varel - Angga (S1)</span>
+          <span class="group-title">Kelompok 1 · Kelompok A (S1)</span>
           <div class="badges"><span class="badge offline" id="net-varel">OFFLINE</span><span class="badge safe" id="badge-varel">AMAN</span></div>
         </div>
         <div class="temp-big" id="temp-varel">--<span> °C</span></div>
@@ -103,7 +103,7 @@
 
       <div class="card offline" id="card-nafis">
         <div class="card-top">
-          <span class="group-title">Kelompok 2 · Nafis - Tasya (S2)</span>
+          <span class="group-title">Kelompok 2 · Kelompok B (S2)</span>
           <div class="badges"><span class="badge offline" id="net-nafis">OFFLINE</span><span class="badge safe" id="badge-nafis">AMAN</span></div>
         </div>
         <div class="temp-big" id="temp-nafis">--<span> °C</span></div>
@@ -113,7 +113,7 @@
 
       <div class="card offline" id="card-anggara">
         <div class="card-top">
-          <span class="group-title">Kelompok 3 · Anggara - Dhiaz - Hafidz (S3)</span>
+          <span class="group-title">Kelompok 3 · Kelompok C (S3)</span>
           <div class="badges"><span class="badge offline" id="net-anggara">OFFLINE</span><span class="badge safe" id="badge-anggara">AMAN</span></div>
         </div>
         <div class="temp-big" id="temp-anggara">--<span> °C</span></div>
@@ -141,9 +141,9 @@
         <p class="sub">Riwayat pembacaan suhu tiap interval polling (garis merah putus = ambang panas).</p>
         <canvas id="chartCanvas" class="viz"></canvas>
         <div class="legend">
-          <span><i style="background:#38bdf8;"></i>Varel-Angga</span>
-          <span><i style="background:#a78bfa;"></i>Nafis-Tasya</span>
-          <span><i style="background:#f59e0b;"></i>Anggara-Dhiaz-Hafidz</span>
+          <span><i style="background:#38bdf8;"></i>Kelompok A</span>
+          <span><i style="background:#a78bfa;"></i>Kelompok B</span>
+          <span><i style="background:#f59e0b;"></i>Kelompok C</span>
         </div>
       </div>
     </div>
@@ -174,9 +174,9 @@
     var SIDE_CM = 7.0;
     var TRI_H = (Math.sqrt(3) / 2) * SIDE_CM;
     var nodes = {
-      varel: { id: "varel", shortName: "S1", key: "VarelAngga", legacyKey: "Suhu_VarelAngga", label: "Varel-Angga", color: "#38bdf8", xCm: 0.0, yCm: 0.0, temp: null, distCm: null, history: [], lastSig: null, lastChangedAt: 0, isOnline: false },
-      nafis: { id: "nafis", shortName: "S2", key: "NafisTasya", legacyKey: "Suhu_NafisTasya", label: "Nafis-Tasya", color: "#a78bfa", xCm: SIDE_CM, yCm: 0.0, temp: null, distCm: null, history: [], lastSig: null, lastChangedAt: 0, isOnline: false },
-      anggara: { id: "anggara", shortName: "S3", key: "AnggaraDhiaz", legacyKey: "Suhu_AnggaraDhiaz", label: "Anggara-Dhiaz", color: "#f59e0b", xCm: SIDE_CM / 2, yCm: TRI_H, temp: null, distCm: null, history: [], lastSig: null, lastChangedAt: 0, isOnline: false }
+      varel: { id: "varel", shortName: "S1", key: "KelompokA", legacyKey: "Suhu_KelompokA", label: "Kelompok A", color: "#38bdf8", xCm: 0.0, yCm: 0.0, temp: null, distCm: null, history: [], lastSig: null, lastChangedAt: 0, isOnline: false },
+      nafis: { id: "nafis", shortName: "S2", key: "KelompokB", legacyKey: "Suhu_KelompokB", label: "Kelompok B", color: "#a78bfa", xCm: SIDE_CM, yCm: 0.0, temp: null, distCm: null, history: [], lastSig: null, lastChangedAt: 0, isOnline: false },
+      anggara: { id: "anggara", shortName: "S3", key: "KelompokC", legacyKey: "Suhu_KelompokC", label: "Kelompok C", color: "#f59e0b", xCm: SIDE_CM / 2, yCm: TRI_H, temp: null, distCm: null, history: [], lastSig: null, lastChangedAt: 0, isOnline: false }
     };
     var MAX_HIST = 30;
     var timer = null;

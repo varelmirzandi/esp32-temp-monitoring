@@ -10,8 +10,8 @@ const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
 #define FIREBASE_AUTH "YOUR_FIREBASE_DATABASE_SECRET_OR_TOKEN"
 
 // ================= IDENTITAS KELOMPOK =================
-// Pilih salah satu: "VarelAngga" | "NafisTasya" | "AnggaraDhiaz"
-#define MY_GROUP "VarelAngga"
+// Pilih salah satu: "KelompokA" | "KelompokB" | "KelompokC"
+#define MY_GROUP "KelompokA"
 
 // ================= PARAMETER SENSOR, OP-AMP & LPF =================
 const int LM35_PIN = 34;
@@ -77,9 +77,9 @@ String buildZoneStatus(float t1, float t2, float t3) {
     if (t2 > maxT) maxT = t2;
     if (t3 > maxT) maxT = t3;
 
-    if (maxT == t1) return "PERINGATAN! Titik panas di Zona Varel-Angga (S1)";
-    if (maxT == t2) return "PERINGATAN! Titik panas di Zona Nafis-Tasya (S2)";
-    return "PERINGATAN! Titik panas di Zona Anggara-Dhiaz-Hafidz (S3)";
+    if (maxT == t1) return "PERINGATAN! Titik panas di Zona Kelompok A (S1)";
+    if (maxT == t2) return "PERINGATAN! Titik panas di Zona Kelompok B (S2)";
+    return "PERINGATAN! Titik panas di Zona Kelompok C (S3)";
   }
   return "Aman (Suhu di bawah ambang 30.0 C)";
 }
@@ -130,27 +130,27 @@ void syncToFirebase(float myTemp, float myDistCm, bool isHot) {
     return;
   }
 
-  if (String(MY_GROUP) == "VarelAngga") {
+  if (String(MY_GROUP) == "KelompokA") {
     tempGroup1 = tRound;
-    Firebase.setFloat(fbdo, "/Monitoring_Kebakaran/Suhu_VarelAngga", tRound);
-    tempGroup2 = readGroupTempFallback("/Monitoring_Kebakaran/Nodes/NafisTasya/suhu",
-                                       "/Monitoring_Kebakaran/Suhu_NafisTasya", tempGroup2);
-    tempGroup3 = readGroupTempFallback("/Monitoring_Kebakaran/Nodes/AnggaraDhiaz/suhu",
-                                       "/Monitoring_Kebakaran/Suhu_AnggaraDhiaz", tempGroup3);
-  } else if (String(MY_GROUP) == "NafisTasya") {
+    Firebase.setFloat(fbdo, "/Monitoring_Kebakaran/Suhu_KelompokA", tRound);
+    tempGroup2 = readGroupTempFallback("/Monitoring_Kebakaran/Nodes/KelompokB/suhu",
+                                       "/Monitoring_Kebakaran/Suhu_KelompokB", tempGroup2);
+    tempGroup3 = readGroupTempFallback("/Monitoring_Kebakaran/Nodes/KelompokC/suhu",
+                                       "/Monitoring_Kebakaran/Suhu_KelompokC", tempGroup3);
+  } else if (String(MY_GROUP) == "KelompokB") {
     tempGroup2 = tRound;
-    Firebase.setFloat(fbdo, "/Monitoring_Kebakaran/Suhu_NafisTasya", tRound);
-    tempGroup1 = readGroupTempFallback("/Monitoring_Kebakaran/Nodes/VarelAngga/suhu",
-                                       "/Monitoring_Kebakaran/Suhu_VarelAngga", tempGroup1);
-    tempGroup3 = readGroupTempFallback("/Monitoring_Kebakaran/Nodes/AnggaraDhiaz/suhu",
-                                       "/Monitoring_Kebakaran/Suhu_AnggaraDhiaz", tempGroup3);
+    Firebase.setFloat(fbdo, "/Monitoring_Kebakaran/Suhu_KelompokB", tRound);
+    tempGroup1 = readGroupTempFallback("/Monitoring_Kebakaran/Nodes/KelompokA/suhu",
+                                       "/Monitoring_Kebakaran/Suhu_KelompokA", tempGroup1);
+    tempGroup3 = readGroupTempFallback("/Monitoring_Kebakaran/Nodes/KelompokC/suhu",
+                                       "/Monitoring_Kebakaran/Suhu_KelompokC", tempGroup3);
   } else {
     tempGroup3 = tRound;
-    Firebase.setFloat(fbdo, "/Monitoring_Kebakaran/Suhu_AnggaraDhiaz", tRound);
-    tempGroup1 = readGroupTempFallback("/Monitoring_Kebakaran/Nodes/VarelAngga/suhu",
-                                       "/Monitoring_Kebakaran/Suhu_VarelAngga", tempGroup1);
-    tempGroup2 = readGroupTempFallback("/Monitoring_Kebakaran/Nodes/NafisTasya/suhu",
-                                       "/Monitoring_Kebakaran/Suhu_NafisTasya", tempGroup2);
+    Firebase.setFloat(fbdo, "/Monitoring_Kebakaran/Suhu_KelompokC", tRound);
+    tempGroup1 = readGroupTempFallback("/Monitoring_Kebakaran/Nodes/KelompokA/suhu",
+                                       "/Monitoring_Kebakaran/Suhu_KelompokA", tempGroup1);
+    tempGroup2 = readGroupTempFallback("/Monitoring_Kebakaran/Nodes/KelompokB/suhu",
+                                       "/Monitoring_Kebakaran/Suhu_KelompokB", tempGroup2);
   }
 
   String zoneStatus = buildZoneStatus(tempGroup1, tempGroup2, tempGroup3);
