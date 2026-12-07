@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitoring Suhu &amp; Titik Panas · Kolaborasi 3 Kelompok (7 cm)</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --line: #243047;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 18px 16px 40px; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 1.25rem; }
+    h1 small { display: block; font-size: 0.8rem; font-weight: 400; color: var(--muted); margin-top: 2px; }
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 0.84rem; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+    .dot.ok { background: var(--ok); }
+    .dot.alert { background: var(--danger); }
+    .dot.err { background: var(--amber); }
+    .banner { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .banner.danger { border-left-color: var(--danger); background: rgba(239, 68, 68, 0.1); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+    .card.fire { border-color: var(--danger); }
+    .card.offline { opacity: 0.72; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badges { display: flex; gap: 6px; }
+    .badge { font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .badge.safe { background: rgba(34, 197, 94, 0.16); color: var(--ok); }
+    .badge.fire { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .badge.online { background: rgba(56, 189, 248, 0.16); color: var(--cyan); }
+    .badge.offline { background: rgba(148, 163, 184, 0.16); color: #94a3b8; }
+    .temp-big { font-size: 2rem; font-weight: 800; margin: 8px 0 4px; color: var(--cyan); }
+    .card.fire .temp-big { color: #f87171; }
+    .card.offline .temp-big { color: var(--muted); }
+    .esp-info { font-size: 0.76rem; color: var(--muted); }
+    .meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 8px; }
+    .meta b { color: var(--text); }
+    .main-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+    h2 { margin: 0 0 6px; font-size: 1rem; }
+    .sub { margin: 0 0 12px; font-size: 0.8rem; color: var(--muted); }
+    canvas.viz { width: 100%; height: 390px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; display: block; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+    .controls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; }
+    @media (max-width: 820px) { .controls { grid-template-columns: 1fr 1fr; } }
+    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    input { width: 100%; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 0.86rem; }
+    button { margin-top: 12px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--cyan); background: rgba(56, 189, 248, 0.15); color: var(--text); font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Monitoring Suhu &amp; Titik Panas · Kolaborasi 3 Kelompok (Sisi 7 cm)
+          <small>LM35 + Op-Amp + Low Pass Filter · Grid cm Nyata · S1(0,0), S2(7,0), S3(3.5, 6.06)</small>
+        </h1>
+      </div>
+      <div class="pills">
+        <div class="pill"><span class="dot ok" id="espCountDot"></span><span id="espCountText">ESP Aktif: 0 / 3</span></div>
+        <div class="pill"><span class="dot" id="connDot"></span><span id="connText">Menghubungkan...</span></div>
+      </div>
+    </header>
+
+    <div class="banner" id="alertBanner">
+      <div>
+        <div style="font-size:0.76rem; color:var(--muted);">STATUS ZONA &amp; DETEKSI PANAS</div>
+        <strong id="statusText">Memuat data...</strong>
+      </div>
+      <div id="nearestInfo" style="font-size:0.86rem; color:var(--muted);">Estimasi jarak terdekat: -- cm</div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card offline" id="card-varel">
+        <div class="card-top">
+          <span class="group-title">Kelompok 1 · Varel - Angga (S1)</span>
+          <div class="badges"><span class="badge offline" id="net-varel">OFFLINE</span><span class="badge safe" id="badge-varel">AMAN</span></div>
+        </div>
+        <div class="temp-big" id="temp-varel">--<span> °C</span></div>
+        <div class="esp-info" id="seen-varel">Belum ada update dari ESP32</div>
+        <div class="meta"><span>Est. Jarak: <b id="dist-varel">-- cm</b></span><span id="coord-varel">Pos: <b>(0.0, 0.0) cm</b></span></div>
+      </div>
+
+      <div class="card offline" id="card-nafis">
+        <div class="card-top">
+          <span class="group-title">Kelompok 2 · Nafis - Tasya (S2)</span>
+          <div class="badges"><span class="badge offline" id="net-nafis">OFFLINE</span><span class="badge safe" id="badge-nafis">AMAN</span></div>
+        </div>
+        <div class="temp-big" id="temp-nafis">--<span> °C</span></div>
+        <div class="esp-info" id="seen-nafis">Belum ada update dari ESP32</div>
+        <div class="meta"><span>Est. Jarak: <b id="dist-nafis">-- cm</b></span><span id="coord-nafis">Pos: <b>(7.0, 0.0) cm</b></span></div>
+      </div>
+
+      <div class="card offline" id="card-anggara">
+        <div class="card-top">
+          <span class="group-title">Kelompok 3 · Anggara - Dhiaz - Hafidz (S3)</span>
+          <div class="badges"><span class="badge offline" id="net-anggara">OFFLINE</span><span class="badge safe" id="badge-anggara">AMAN</span></div>
+        </div>
+        <div class="temp-big" id="temp-anggara">--<span> °C</span></div>
+        <div class="esp-info" id="seen-anggara">Belum ada update dari ESP32</div>
+        <div class="meta"><span>Est. Jarak: <b id="dist-anggara">-- cm</b></span><span id="coord-anggara">Pos: <b>(3.5, 6.1) cm</b></span></div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <h2>Peta Grid cm Dunia Nyata · Segitiga Sama Sisi (7.0 cm)</h2>
+        <p class="sub">Grid berlabel cm nyata (0,0 di kiri bawah). Garis putus menunjukkan jarak ke perkiraan titik panas.</p>
+        <canvas id="mapCanvas" class="viz"></canvas>
+        <div class="legend">
+          <span><i style="background:#38bdf8;"></i>S1 (0,0)</span>
+          <span><i style="background:#a78bfa;"></i>S2 (7,0)</span>
+          <span><i style="background:#f59e0b;"></i>S3 (3.5,6.06)</span>
+          <span><i style="background:#64748b;"></i>Offline</span>
+          <span><i style="background:#ef4444;"></i>Titik Panas</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Grafik Suhu Real-Time 3 Kelompok (°C)</h2>
+        <p class="sub">Riwayat pembacaan suhu tiap interval polling (garis merah putus = ambang panas).</p>
+        <canvas id="chartCanvas" class="viz"></canvas>
+        <div class="legend">
+          <span><i style="background:#38bdf8;"></i>Varel-Angga</span>
+          <span><i style="background:#a78bfa;"></i>Nafis-Tasya</span>
+          <span><i style="background:#f59e0b;"></i>Anggara-Dhiaz-Hafidz</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Kalibrasi Grid cm, Timeout ESP &amp; Ambang Batas</h2>
+      <div class="controls">
+        <div><label for="dbUrl">Firebase Realtime DB URL</label><input id="dbUrl" type="text" value="https://tugas-suhu-default-rtdb.asia-southeast1.firebasedatabase.app"></div>
+        <div><label for="fireTh">Ambang Suhu Panas (°C)</label><input id="fireTh" type="number" step="0.5" value="30"></div>
+        <div><label for="areaSizeCm">Lebar Area Grid (cm)</label><input id="areaSizeCm" type="number" step="1" value="10"></div>
+        <div><label for="offlineSec">Batas Offline ESP (detik)</label><input id="offlineSec" type="number" step="1" value="8"></div>
+        <div><label for="pollMs">Interval Polling (ms)</label><input id="pollMs" type="number" step="500" value="1000"></div>
+      </div>
+      <button id="btnApply">Terapkan Pengaturan</button>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+    var cfg = {
+      url: "https://tugas-suhu-default-rtdb.asia-southeast1.firebasedatabase.app",
+      fireThreshold: 30,
+      areaCm: 10,
+      offlineMs: 8000,
+      pollMs: 1000
+    };
+    var SIDE_CM = 7.0;
+    var TRI_H = (Math.sqrt(3) / 2) * SIDE_CM;
+    var nodes = {
+      varel: { id: "varel", shortName: "S1", key: "VarelAngga", legacyKey: "Suhu_VarelAngga", label: "Varel-Angga", color: "#38bdf8", xCm: 0.0, yCm: 0.0, temp: null, distCm: null, history: [], lastSig: null, lastChangedAt: 0, isOnline: false },
+      nafis: { id: "nafis", shortName: "S2", key: "NafisTasya", legacyKey: "Suhu_NafisTasya", label: "Nafis-Tasya", color: "#a78bfa", xCm: SIDE_CM, yCm: 0.0, temp: null, distCm: null, history: [], lastSig: null, lastChangedAt: 0, isOnline: false },
+      anggara: { id: "anggara", shortName: "S3", key: "AnggaraDhiaz", legacyKey: "Suhu_AnggaraDhiaz", label: "Anggara-Dhiaz", color: "#f59e0b", xCm: SIDE_CM / 2, yCm: TRI_H, temp: null, distCm: null, history: [], lastSig: null, lastChangedAt: 0, isOnline: false }
+    };
+    var MAX_HIST = 30;
+    var timer = null;
+    function $(id) { return document.getElementById(id); }
+    function estDist(temp) {
+      if (temp === null || isNaN(temp)) return null;
+      if (temp < cfg.fireThreshold) return SIDE_CM;
+      var ratio = Math.min(1, (temp - cfg.fireThreshold) / 25);
+      return Math.max(0.5, SIDE_CM * (1 - 0.85 * ratio));
+    }
+    function normDist(raw, temp) {
+      if (raw === undefined || raw === null || raw === "") return estDist(temp);
+      var v = Number(raw);
+      return isFinite(v) ? v : estDist(temp);
+    }
+    function pushHist(n, v) {
+      if (v === null || isNaN(v)) return;
+      n.history.push(v);
+      if (n.history.length > MAX_HIST) n.history.shift();
+    }
+    function computeHotspot() {
+      var active = [nodes.varel, nodes.nafis, nodes.anggara].filter(function (n) { return n.isOnline && n.temp !== null && n.temp >= cfg.fireThreshold; });
+      if (!active.length) return null;
+      var sw = 0, wx = 0, wy = 0;
+      active.forEach(function (n) {
+        var w = Math.pow(n.temp - cfg.fireThreshold + 1, 2);
+        wx += n.xCm * w; wy += n.yCm * w; sw += w;
+      });
+      return sw > 0 ? { xCm: wx / sw, yCm: wy / sw } : null;
+    }
+    function renderCards(hs) {
+      var minD = Infinity, minLbl = "", online = 0, now = Date.now();
+      [nodes.varel, nodes.nafis, nodes.anggara].forEach(function (n) {
+        if (n.isOnline) online++;
+        var isFire = n.isOnline && n.temp !== null && n.temp >= cfg.fireThreshold;
+        $("card-" + n.id).className = "card" + (!n.isOnline ? " offline" : (isFire ? " fire" : ""));
+        $("net-" + n.id).className = "badge " + (n.isOnline ? "online" : "offline");
+        $("net-" + n.id).textContent = n.isOnline ? "ONLINE" : "OFFLINE";
+        $("badge-" + n.id).className = "badge " + (!n.isOnline ? "offline" : (isFire ? "fire" : "safe"));
+        $("badge-" + n.id).textContent = !n.isOnline ? "TERPUTUS" : (isFire ? "PANAS" : "AMAN");
+        $("temp-" + n.id).innerHTML = (n.isOnline && n.temp !== null) ? (n.temp.toFixed(1) + "<span> °C</span>") : (n.temp !== null ? (n.temp.toFixed(1) + "<span> °C</span>") : "--<span> °C</span>");
+        $("dist-" + n.id).textContent = (n.isOnline && n.distCm !== null) ? (n.distCm.toFixed(1) + " cm") : "-- cm";
+        $("seen-" + n.id).textContent = n.lastChangedAt > 0 ? ((n.isOnline ? "Aktif · " : "Offline · ") + Math.max(0, Math.floor((now - n.lastChangedAt) / 1000)) + " dtk lalu") : "Belum ada data masuk";
+        $("coord-" + n.id).innerHTML = hs && n.isOnline
+          ? ("Pos: <b>(" + n.xCm.toFixed(1) + ", " + n.yCm.toFixed(1) + ") cm</b> · Δ: <b>" + Math.hypot(hs.xCm - n.xCm, hs.yCm - n.yCm).toFixed(1) + " cm</b>")
+          : ("Pos: <b>(" + n.xCm.toFixed(1) + ", " + n.yCm.toFixed(1) + ") cm</b>");
+        if (isFire && n.distCm !== null && n.distCm < minD) { minD = n.distCm; minLbl = n.label; }
+      });
+      $("espCountText").textContent = "ESP Aktif: " + online + " / 3";
+      $("espCountDot").className = "dot " + (online === 3 ? "ok" : (online > 0 ? "err" : "alert"));
+      $("nearestInfo").textContent = isFinite(minD) ? ("Estimasi jarak terdekat: " + minD.toFixed(1) + " cm (" + minLbl + ")") : "Estimasi jarak terdekat: -- cm";
+    }
+    function drawMap(hs) {
+      var cv = $("mapCanvas"); if (!cv) return;
+      var dpr = window.devicePixelRatio || 1;
+      var w = cv.clientWidth || 500, h = cv.clientHeight || 390;
+      cv.width = w * dpr; cv.height = h * dpr;
+      var ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      var padL = 46, padR = 24, padT = 24, padB = 36;
+      var unit = Math.min(w - padL - padR, h - padT - padB) / cfg.areaCm;
+      var gw = unit * cfg.areaCm, gh = unit * cfg.areaCm;
+      var pxX = function (x) { return padL + x * unit; };
+      var pxY = function (y) { return padT + gh - y * unit; };
+      var step = cfg.areaCm <= 15 ? 1 : (cfg.areaCm <= 30 ? 2 : Math.max(1, Math.round(cfg.areaCm / 10)));
+      ctx.font = "10px system-ui, sans-serif"; ctx.lineWidth = 1;
+      for (var c = 0; c <= cfg.areaCm + 1e-6; c += step) {
+        var gx = pxX(c), gy = pxY(c);
+        ctx.strokeStyle = "#1e293b";
+        ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + gh); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + gw, gy); ctx.stroke();
+        ctx.fillStyle = "#8b9bb4";
+        ctx.textAlign = "center"; ctx.fillText(Math.round(c) + "cm", gx, padT + gh + 15);
+        ctx.textAlign = "right"; ctx.fillText(Math.round(c), padL - 7, gy + 3.5);
+      }
+      ctx.strokeStyle = "#334155"; ctx.strokeRect(padL, padT, gw, gh);
+      var p1 = { x: pxX(nodes.varel.xCm), y: pxY(nodes.varel.yCm) };
+      var p2 = { x: pxX(nodes.nafis.xCm), y: pxY(nodes.nafis.yCm) };
+      var p3 = { x: pxX(nodes.anggara.xCm), y: pxY(nodes.anggara.yCm) };
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.5)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.closePath(); ctx.stroke();
+      ctx.fillStyle = "#94a3b8"; ctx.font = "600 10px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("7.0 cm", (p1.x + p2.x) / 2, (p1.y + p2.y) / 2 + 14);
+      ctx.fillText("7.0 cm", (p1.x + p3.x) / 2 - 22, (p1.y + p3.y) / 2);
+      ctx.fillText("7.0 cm", (p2.x + p3.x) / 2 + 22, (p2.y + p3.y) / 2);
+      var hx = hs ? pxX(hs.xCm) : null, hy = hs ? pxY(hs.yCm) : null;
+      [nodes.varel, nodes.nafis, nodes.anggara].forEach(function (n) {
+        var x = pxX(n.xCm), y = pxY(n.yCm);
+        if (hx !== null && hy !== null && n.isOnline) {
+          var d = Math.hypot(hs.xCm - n.xCm, hs.yCm - n.yCm);
+          ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = n.color; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(hx, hy); ctx.stroke(); ctx.restore();
+          ctx.fillStyle = "#e2e8f0"; ctx.textAlign = "center";
+          ctx.fillText(d.toFixed(1) + "cm", (x + hx) / 2, (y + hy) / 2 - 4);
+        }
+        ctx.fillStyle = n.isOnline ? n.color : "#475569";
+        ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = n.isOnline ? "#e6edf7" : "#94a3b8"; ctx.font = "600 11px system-ui, sans-serif";
+        var tTxt = n.isOnline ? (n.temp !== null ? n.temp.toFixed(1) + "°C" : "--") : "OFFLINE";
+        if (n.id === "varel") { ctx.textAlign = "left"; ctx.fillText(n.shortName + "(0,0) [" + tTxt + "]", x + 10, y - 8); }
+        else if (n.id === "nafis") { ctx.textAlign = "right"; ctx.fillText(n.shortName + "(7,0) [" + tTxt + "]", x - 10, y - 8); }
+        else { ctx.textAlign = "center"; ctx.fillText(n.shortName + "(3.5,6.06) [" + tTxt + "]", x, y - 12); }
+      });
+      if (hs && hx !== null && hy !== null) {
+        ctx.fillStyle = "rgba(239, 68, 68, 0.25)"; ctx.beginPath(); ctx.arc(hx, hy, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(hx, hy, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fca5a5"; ctx.font = "700 11px system-ui, sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("TITIK PANAS (" + hs.xCm.toFixed(1) + ", " + hs.yCm.toFixed(1) + ")cm", hx + 10, hy - 6);
+      }
+    }
+    function drawChart() {
+      var cv = $("chartCanvas"); if (!cv) return;
+      var dpr = window.devicePixelRatio || 1;
+      var w = cv.clientWidth || 500, h = cv.clientHeight || 390;
+      cv.width = w * dpr; cv.height = h * dpr;
+      var ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      var padL = 42, padR = 16, padT = 18, padB = 26;
+      var pw = w - padL - padR, ph = h - padT - padB;
+      var vals = [cfg.fireThreshold];
+      [nodes.varel, nodes.nafis, nodes.anggara].forEach(function (n) { n.history.forEach(function (v) { vals.push(v); }); });
+      var minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+      if (maxV - minV < 10) { maxV += 5; minV = Math.max(0, minV - 5); }
+      var xFn = function (i) { return padL + (MAX_HIST <= 1 ? 0 : (i / (MAX_HIST - 1)) * pw); };
+      var yFn = function (v) { return padT + (1 - (v - minV) / (maxV - minV)) * ph; };
+      ctx.strokeStyle = "#1e293b"; ctx.fillStyle = "#8b9bb4"; ctx.font = "11px system-ui, sans-serif"; ctx.lineWidth = 1;
+      for (var i = 0; i <= 4; i++) {
+        var v = minV + ((maxV - minV) * i) / 4, y = yFn(v);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+        ctx.fillText(v.toFixed(0) + "°", 6, y + 4);
+      }
+      var ty = yFn(cfg.fireThreshold);
+      ctx.save(); ctx.setLineDash([6, 4]); ctx.strokeStyle = "rgba(239, 68, 68, 0.7)";
+      ctx.beginPath(); ctx.moveTo(padL, ty); ctx.lineTo(w - padR, ty); ctx.stroke(); ctx.restore();
+      [nodes.varel, nodes.nafis, nodes.anggara].forEach(function (n) {
+        if (!n.history.length) return;
+        ctx.save(); ctx.strokeStyle = n.isOnline ? n.color : "#475569";
+        if (!n.isOnline) ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 2.2; ctx.beginPath();
+        n.history.forEach(function (v, idx) {
+          var x = xFn(idx + (MAX_HIST - n.history.length)), y = yFn(v);
+          if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke(); ctx.restore();
+      });
+    }
+    function refresh() { var hs = computeHotspot(); renderCards(hs); drawMap(hs); drawChart(); }
+    async function poll() {
+      refresh();
+      var base = cfg.url.replace(/\/+$/, "");
+      try {
+        var res = await fetch(base + "/Monitoring_Kebakaran.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        var data = (await res.json()) || {};
+        var nMap = data.Nodes || {};
+        var now = Date.now();
+        [nodes.varel, nodes.nafis, nodes.anggara].forEach(function (n) {
+          var o = nMap[n.key];
+          var rt = (o && o.suhu !== undefined) ? Number(o.suhu) : (data[n.legacyKey] !== undefined ? Number(data[n.legacyKey]) : null);
+          n.temp = (rt !== null && isFinite(rt)) ? rt : null;
+          var rd = o ? (o.jarak_api_cm !== undefined ? o.jarak_api_cm : o.jarak_api_m) : undefined;
+          n.distCm = n.temp !== null ? normDist(rd, n.temp) : null;
+          var sig = n.temp !== null ? (((o && o.ts !== undefined) ? String(o.ts) : "") + "|" + n.temp.toFixed(2)) : null;
+          if (sig !== null) {
+            if (n.lastSig === null || sig !== n.lastSig) { n.lastSig = sig; n.lastChangedAt = now; n.isOnline = true; }
+            else { n.isOnline = (now - n.lastChangedAt) <= cfg.offlineMs; }
+          } else { n.isOnline = false; }
+          if (n.isOnline && n.temp !== null) pushHist(n, n.temp);
+        });
+        var hs = computeHotspot();
+        var anyOnline = [nodes.varel, nodes.nafis, nodes.anggara].some(function (n) { return n.isOnline; });
+        $("connDot").className = "dot " + (hs ? "alert" : "ok");
+        $("connText").textContent = hs ? "PERINGATAN PANAS" : "Firebase Terhubung";
+        $("alertBanner").className = "banner" + (hs ? " danger" : "");
+        $("statusText").textContent = hs ? (data.Status_Lokasi_Api || "PERINGATAN! Titik panas terdeteksi") : (!anyOnline ? "Semua ESP32 OFFLINE" : "Aman (Di bawah ambang suhu panas)");
+        refresh();
+      } catch (e) {
+        $("connDot").className = "dot err";
+        $("connText").textContent = "Error: " + e.message;
+      }
+    }
+    function start() { clearInterval(timer); poll(); timer = setInterval(poll, cfg.pollMs); }
+    $("btnApply").addEventListener("click", function () {
+      cfg.url = $("dbUrl").value.trim() || cfg.url;
+      cfg.fireThreshold = Number($("fireTh").value) || 30;
+      cfg.areaCm = Math.max(8, Number($("areaSizeCm").value) || 10);
+      cfg.offlineMs = Math.max(3000, (Number($("offlineSec").value) || 8) * 1000);
+      cfg.pollMs = Math.max(500, Number($("pollMs").value) || 1000);
+      start();
+    });
+    window.addEventListener("resize", refresh);
+    if (document.readyState === "complete") { refresh(); start(); }
+    else { window.addEventListener("load", function () { refresh(); start(); }); }
+  })();
+  </script>
+</body>
+</html>
