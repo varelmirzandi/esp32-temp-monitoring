@@ -1,0 +1,19 @@
+{
+  "system": {
+    "name": "esp32-lm35-fire-monitoring",
+    "grid_spacing_cm": 7,
+    "sample_interval_ms": 1000,
+    "node_timeout_ms": 8000,
+    "alert_threshold_celsius": 30.0
+  },
+  "nodes": [
+    { "id": "node-1", "label": "Sensor A", "x_cm": 0.0, "y_cm": 0.0 },
+    { "id": "node-2", "label": "Sensor B", "x_cm": 7.0, "y_cm": 0.0 },
+    { "id": "node-3", "label": "Sensor C", "x_cm": 3.5, "y_cm": 6.06 }
+  ],
+  "backend": {
+    "host": "0.0.0.0",
+    "port": 8080,
+    "database_url": "https://your-project-default-rtdb.firebaseio.com"
+  }
+}

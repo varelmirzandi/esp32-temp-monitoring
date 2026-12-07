@@ -1,3 +1,13 @@
 secrets.h
 firebase_config.json
 .env
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+.env.local
+__pycache__/
+*.pyc
+.venv/
+config/telemetry.json
